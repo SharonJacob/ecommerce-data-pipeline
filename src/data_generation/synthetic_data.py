@@ -290,18 +290,33 @@ class EcommerceDataGenerator:
         }
         return abbrevs.get(region, region[:2].upper())
 
-    def generate_clean_data(self, n_rows: int) -> pl.DataFrame:
-        """Generate clean e-commerce data before introducing quality issues."""
+    def generate_clean_data(self, n_rows: int, progress_callback=None) -> pl.DataFrame:
+        """Generate clean e-commerce data before introducing quality issues.
+        
+        Args:
+            n_rows: Number of rows to generate
+            progress_callback: Optional callback function(current_rows, total_rows) for progress updates
+        """
 
         data = []
         start_date = datetime(2022, 1, 1)
         end_date = datetime(2024, 12, 31)
 
-        print(f"Generating {n_rows:,} rows of clean data...")
+        if progress_callback:
+            progress_callback(0, n_rows, "Starting data generation...")
+        else:
+            print(f"Generating {n_rows:,} rows of clean data...")
 
         for i in range(n_rows):
             if i % 100000 == 0 and i > 0:
-                print(f"Generated {i:,} rows...")
+                if progress_callback:
+                    progress_callback(i, n_rows, f"Generated {i:,} rows...")
+                else:
+                    print(f"Generated {i:,} rows...")
+        
+        # Final update when clean data generation is complete
+        if progress_callback:
+            progress_callback(n_rows, n_rows, f"Generated {n_rows:,} rows of clean data")
 
             # Generate base record
             order_id = f"order_{fake.random_int(min=100000, max=999999)}_{i}"
@@ -333,18 +348,29 @@ class EcommerceDataGenerator:
 
         return pl.DataFrame(data)
 
-    def generate_messy_ecommerce_data(self, n_rows: int = 100000) -> pl.DataFrame:
-        """Generate messy e-commerce data with quality issues."""
+    def generate_messy_ecommerce_data(self, n_rows: int = 100000, progress_callback=None) -> pl.DataFrame:
+        """Generate messy e-commerce data with quality issues.
+        
+        Args:
+            n_rows: Number of rows to generate
+            progress_callback: Optional callback function(current_rows, total_rows, message) for progress updates
+        """
 
         # Generate clean data first
-        clean_df = self.generate_clean_data(n_rows)
+        clean_df = self.generate_clean_data(n_rows, progress_callback)
 
-        print("Introducing data quality issues...")
+        if progress_callback:
+            progress_callback(n_rows, n_rows, "Introducing data quality issues...")
+        else:
+            print("Introducing data quality issues...")
 
         # Add quality issues
         messy_df = self.introduce_data_quality_issues(clean_df)
 
-        print(f"Generated {n_rows:,} rows with realistic data quality issues")
+        if progress_callback:
+            progress_callback(n_rows, n_rows, f"Generated {n_rows:,} rows with realistic data quality issues")
+        else:
+            print(f"Generated {n_rows:,} rows with realistic data quality issues")
         return messy_df
 
 

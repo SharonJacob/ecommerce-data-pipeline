@@ -325,7 +325,7 @@ class DataCleaner:
         return df
 
     def clean_dates(self, df: pl.DataFrame) -> pl.DataFrame:
-        """Parse and standardize sale dates."""
+        """Parse and standardize sale dates with multiple format support."""
 
         print("Cleaning sale dates...")
 
@@ -333,33 +333,88 @@ class DataCleaner:
         if df["sale_date"].dtype in [pl.Date, pl.Datetime]:
             return df  # Already properly formatted
 
-        # Convert to string and then parse
-        try:
-            df = df.with_columns(
-                [pl.col("sale_date").cast(pl.Date).alias("sale_date_clean")]
-            )
-        except:
-            # If direct casting fails, try string conversion first
-            df = df.with_columns(
-                [
-                    pl.col("sale_date")
-                    .cast(pl.Utf8)
-                    .str.to_date(format="%Y-%m-%d", strict=False)
-                    .alias("sale_date_clean")
-                ]
-            )
-
-        # Handle nulls with a default date
-        df = df.with_columns(
-            [
+        # Convert to string first
+        df = df.with_columns([pl.col("sale_date").cast(pl.Utf8).alias("sale_date_str")])
+        
+        # Try multiple date formats in order of likelihood
+        # Start with null column
+        df = df.with_columns([pl.lit(None).cast(pl.Date).alias("sale_date_clean")])
+        
+        # List of date formats to try (in order of frequency)
+        date_formats = [
+            "%Y-%m-%d %H:%M:%S",  # 2022-04-06 00:00:00
+            "%Y-%m-%d",            # 2022-04-06
+            "%m/%d/%Y",            # 09/02/2022
+            "%d-%m-%Y",            # 01-05-2022
+            "%m-%d-%Y",            # 10-07-2023
+            "%Y%m%d",              # 20220306
+            "%B %d, %Y",           # May 19, 2023
+            "%b %d, %Y",           # Jan 15, 2023
+            "%d %B %Y",            # 19 May 2023
+            "%d %b %Y",            # 19 May 2023
+        ]
+        
+        # Try each format and fill in nulls
+        for fmt in date_formats:
+            df = df.with_columns([
                 pl.when(pl.col("sale_date_clean").is_null())
-                .then(pl.date(2023, 1, 1))
+                .then(
+                    pl.col("sale_date_str")
+                    .str.to_date(format=fmt, strict=False)
+                )
+                .otherwise(pl.col("sale_date_clean"))
+                .alias("sale_date_clean")
+            ])
+
+        # For any remaining nulls, try a more flexible approach
+        # Extract date parts from common patterns
+        df = df.with_columns([
+            pl.when(pl.col("sale_date_clean").is_null())
+            .then(
+                # Try to extract YYYY-MM-DD pattern from any string
+                pl.col("sale_date_str")
+                .str.extract(r"(\d{4}-\d{2}-\d{2})", 1)
+                .str.to_date(format="%Y-%m-%d", strict=False)
+            )
+            .otherwise(pl.col("sale_date_clean"))
+            .alias("sale_date_clean")
+        ])
+        
+        # Handle remaining nulls - try to extract year from string and create Jan 1 date
+        # This is a fallback for dates that don't match any format
+        df = df.with_columns([
+            pl.when(
+                (pl.col("sale_date_clean").is_null()) &
+                (pl.col("sale_date_str").str.extract(r"(\d{4})", 1).cast(pl.Int64, strict=False) >= 2000) &
+                (pl.col("sale_date_str").str.extract(r"(\d{4})", 1).cast(pl.Int64, strict=False) <= 2100)
+            )
+            .then(
+                pl.date(
+                    pl.col("sale_date_str").str.extract(r"(\d{4})", 1).cast(pl.Int64, strict=False),
+                    1, 1
+                )
+            )
+            .otherwise(pl.col("sale_date_clean"))
+            .alias("sale_date_clean")
+        ])
+
+        # Final fallback: only use default date if absolutely no date info could be extracted
+        # Count how many we successfully parsed
+        parsed_count = df.filter(pl.col("sale_date_clean").is_not_null()).height
+        total_count = df.height
+        
+        if parsed_count < total_count:
+            print(f"Warning: {total_count - parsed_count} dates could not be parsed, using fallback date")
+            df = df.with_columns([
+                pl.when(pl.col("sale_date_clean").is_null())
+                .then(pl.date(2023, 1, 1))  # Fallback only for truly unparseable dates
                 .otherwise(pl.col("sale_date_clean"))
                 .alias("sale_date_final")
-            ]
-        )
+            ])
+        else:
+            df = df.with_columns([pl.col("sale_date_clean").alias("sale_date_final")])
 
-        df = df.drop(["sale_date", "sale_date_clean"]).rename(
+        df = df.drop(["sale_date", "sale_date_str", "sale_date_clean"]).rename(
             {"sale_date_final": "sale_date"}
         )
 

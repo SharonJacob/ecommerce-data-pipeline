@@ -25,5 +25,8 @@ flake8>=6.0.0
 jupyter>=1.0.0
 ipykernel>=6.25.0
 
+# UI
+streamlit>=1.29.0
+
 # Optional: For cloud processing
 # dask[complete]>=2023.9.0
