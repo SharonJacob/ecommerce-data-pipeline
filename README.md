@@ -48,6 +48,11 @@ python src/main_pipeline.py --input data/my_sales_data.csv
 python src/main_pipeline.py --generate --rows 100000000
 ```
 
+4. **Run the UI (Streamlit):**
+```bash
+streamlit run src/ui/app.py
+```
+
 ## 📊 Sample Data & Testing
 
 ### Generate Test Data

@@ -30,6 +30,7 @@ help:
 	@echo "  make generate-large    - Generate 100M row dataset"
 	@echo "  make run-pipeline      - Run full pipeline with test data"
 	@echo "  make run-analytics     - Generate analytics only"
+	@echo "  make run-ui            - Launch Streamlit UI"
 	@echo "  make clean-data        - Clean up data files"
 	@echo ""
 	@echo "🧹 Maintenance:"
@@ -134,6 +135,10 @@ run-analytics:
 	@echo "📈 Running analytics on existing clean data..."
 	python -m scripts.run_analytics --input data/processed/cleaned_data.parquet
 	@echo "✅ Analytics complete!"
+
+run-ui:
+	@echo "🖥️  Launching Streamlit UI..."
+	python3 -m streamlit run src/ui/app.py
 
 clean-data:
 	@echo "🧹 Cleaning up data files..."
