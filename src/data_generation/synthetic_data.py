@@ -138,9 +138,9 @@ class EcommerceDataGenerator:
                         else str(current_qty)
                     ),
                     str(max(1, abs(int(current_qty)))),  # ensure positive string
-                    "0"
-                    if random.random() < 0.2
-                    else str(current_qty),  # zero as string
+                    (
+                        "0" if random.random() < 0.2 else str(current_qty)
+                    ),  # zero as string
                 ]
             )
 
@@ -292,7 +292,7 @@ class EcommerceDataGenerator:
 
     def generate_clean_data(self, n_rows: int, progress_callback=None) -> pl.DataFrame:
         """Generate clean e-commerce data before introducing quality issues.
-        
+
         Args:
             n_rows: Number of rows to generate
             progress_callback: Optional callback function(current_rows, total_rows) for progress updates
@@ -313,10 +313,6 @@ class EcommerceDataGenerator:
                     progress_callback(i, n_rows, f"Generated {i:,} rows...")
                 else:
                     print(f"Generated {i:,} rows...")
-        
-        # Final update when clean data generation is complete
-        if progress_callback:
-            progress_callback(n_rows, n_rows, f"Generated {n_rows:,} rows of clean data")
 
             # Generate base record
             order_id = f"order_{fake.random_int(min=100000, max=999999)}_{i}"
@@ -346,11 +342,19 @@ class EcommerceDataGenerator:
                 }
             )
 
+        # Final update when clean data generation is complete
+        if progress_callback:
+            progress_callback(
+                n_rows, n_rows, f"Generated {n_rows:,} rows of clean data"
+            )
+
         return pl.DataFrame(data)
 
-    def generate_messy_ecommerce_data(self, n_rows: int = 100000, progress_callback=None) -> pl.DataFrame:
+    def generate_messy_ecommerce_data(
+        self, n_rows: int = 100000, progress_callback=None
+    ) -> pl.DataFrame:
         """Generate messy e-commerce data with quality issues.
-        
+
         Args:
             n_rows: Number of rows to generate
             progress_callback: Optional callback function(current_rows, total_rows, message) for progress updates
@@ -368,7 +372,11 @@ class EcommerceDataGenerator:
         messy_df = self.introduce_data_quality_issues(clean_df)
 
         if progress_callback:
-            progress_callback(n_rows, n_rows, f"Generated {n_rows:,} rows with realistic data quality issues")
+            progress_callback(
+                n_rows,
+                n_rows,
+                f"Generated {n_rows:,} rows with realistic data quality issues",
+            )
         else:
             print(f"Generated {n_rows:,} rows with realistic data quality issues")
         return messy_df
