@@ -1,133 +1,87 @@
-# 🔧 Development Guide - Code Quality & Cleanup Tools
+# Development Guide
 
-## Quick Reference for Python Development Tools
+Development tools, code quality, linting, and contribution guidelines.
 
-This guide provides quick commands for maintaining code quality using Python's equivalent of ESLint, Prettier, and other Node.js development tools.
+## 🛠️ Development Tools
 
-## 🚀 Quick Commands
+This project uses professional development tools equivalent to Node.js ESLint/Prettier for Python.
 
-### Essential Commands
+### Quick Setup
+
 ```bash
-# Auto-fix everything (recommended)
-dev cleanup                    # Windows
-make lint-fix                 # Linux/macOS
+# Install development dependencies
+pip install -e ".[dev]"
 
-# Format code only  
-dev format                    # Windows
-make format                   # Linux/macOS
-
-# Check code quality
-dev lint                      # Windows  
-make lint                     # Linux/macOS
+# Set up git hooks (recommended)
+make pre-commit
 ```
 
-## 🛠️ Individual Tools
+## 📋 Available Commands
 
-### Code Formatting (Python's Prettier)
+### Code Quality Commands
+
 ```bash
-# Format with Black
+# Auto-format code (like Prettier)
+make format
+
+# Check code quality (like ESLint)
+make lint
+
+# Auto-fix ALL issues (imports, format, style)
+make cleanup
+# or: python scripts/cleanup_code.py
+
+# Remove unused imports only
+make fix-imports
+```
+
+### Individual Tools
+
+```bash
+# Format code with Black (Python's Prettier)
 black src/ tests/ scripts/ --line-length 88
 
-# Check formatting without changing
-black src/ --check --diff
+# Organize imports with isort
+isort src/ tests/ scripts/
 
-# Format specific file
-black src/main_pipeline.py
-```
-
-### Import Management
-```bash
 # Remove unused imports and variables
 autoflake --remove-all-unused-imports --remove-unused-variables --in-place --recursive src/
 
-# Organize imports  
-isort src/ tests/ scripts/
+# Check for unused code (dead code detection)
+vulture src/ --min-confidence 80
 
-# Check import organization
-isort src/ --check-only --diff
-```
-
-### Code Linting (Python's ESLint)
-```bash
-# Check code style
+# Lint with Flake8 (Python's ESLint)
 flake8 src/ --max-line-length=88 --extend-ignore=E203,W503
 
-# Type checking
+# Type checking with MyPy
 mypy src/
 
-# Security linting
+# Security linting with Bandit
 bandit -r src/
 ```
 
-### Dead Code Detection
-```bash
-# Find unused code
-vulture src/ --min-confidence 80
+## 🔧 Tool Configuration
 
-# Find unused imports only
-unimport --check src/
-```
+### Tools Used
 
-## 🔄 Automated Workflows
+| Tool | Purpose | Config File |
+|------|---------|------------|
+| **Black** | Code formatting (like Prettier) | `pyproject.toml` |
+| **isort** | Import sorting | `pyproject.toml` |
+| **Flake8** | Linting (like ESLint) | `pyproject.toml` |
+| **MyPy** | Type checking | `pyproject.toml` |
+| **Bandit** | Security linting | `pyproject.toml` |
+| **autoflake** | Remove unused imports | `pyproject.toml` |
+| **vulture** | Dead code detection | `pyproject.toml` |
 
-### Pre-commit Hooks (Automatic on Git Commit)
-```bash
-# Install hooks (run once)
-pre-commit install
+### Configuration in `pyproject.toml`
 
-# Run manually on all files
-pre-commit run --all-files
-
-# Update hook versions
-pre-commit autoupdate
-```
-
-### Comprehensive Cleanup Script
-```bash
-# Run full cleanup (recommended before commits)
-python scripts/cleanup_code.py
-
-# What it does:
-# 1. Removes unused imports and variables
-# 2. Organizes imports properly  
-# 3. Formats code with Black
-# 4. Reports remaining issues
-# 5. Shows files processed
-```
-
-## 📋 Error Codes Reference
-
-### Common Flake8 Errors
-| Code | Description | Fix |
-|------|-------------|-----|
-| F401 | Unused import | Remove with autoflake |
-| F841 | Unused variable | Remove with autoflake |
-| E501 | Line too long | Auto-fix with Black |
-| E722 | Bare except | Add specific exception |
-| W291 | Trailing whitespace | Auto-fix with Black |
-| E203 | Whitespace before ':' | Ignored (Black conflict) |
-
-### Black Formatting
-- **Line length**: 88 characters (configurable)
-- **Quote style**: Double quotes preferred
-- **Trailing commas**: Added automatically
-- **Import sorting**: Use isort separately
-
-### Import Organization (isort)
-1. **Standard library** imports
-2. **Third-party** imports  
-3. **Local application** imports
-4. **Blank lines** between groups
-
-## ⚙️ Configuration Files
-
-### pyproject.toml (Main Config)
 ```toml
 [tool.black]
 line-length = 88
 target-version = ['py39']
 
-[tool.isort] 
+[tool.isort]
 profile = "black"
 multi_line_output = 3
 
@@ -140,123 +94,267 @@ remove-all-unused-imports = true
 remove-unused-variables = true
 ```
 
-### .pre-commit-config.yaml (Git Hooks)
-```yaml
-repos:
-  - repo: https://github.com/psf/black
-    rev: 23.12.1
-    hooks:
-      - id: black
-  - repo: https://github.com/PyCQA/isort  
-    rev: 5.13.2
-    hooks:
-      - id: isort
-  - repo: https://github.com/PyCQA/autoflake
-    rev: v2.2.1  
-    hooks:
-      - id: autoflake
-        args: [--remove-all-unused-imports, --remove-unused-variables, --in-place]
+## 🪝 Pre-commit Hooks
+
+### Installation
+
+```bash
+# Install hooks
+pre-commit install
+
+# Run on all files
+pre-commit run --all-files
 ```
 
-## 🔧 VS Code Integration
+### What Happens on Each Commit
 
-### Settings (.vscode/settings.json)
+1. Auto-format code with Black
+2. Organize imports with isort
+3. Remove unused imports with autoflake
+4. Lint with Flake8
+5. Security scan with Bandit
+6. Check for large files and conflicts
+
+## 🔄 Development Workflow
+
+### Typical Development Cycle
+
+```bash
+# 1. Make code changes
+
+# 2. Auto-fix all issues
+make cleanup
+
+# 3. Check remaining issues
+make lint
+
+# 4. Run tests
+make test
+
+# 5. Commit (pre-commit hooks run automatically)
+git add .
+git commit -m "Your changes"
+```
+
+### Before Committing Large Changes
+
+```bash
+# Full quality check
+make check  # Runs format + lint + test
+
+# Or step by step
+make format    # Format code
+make lint      # Check quality
+make test      # Run tests
+```
+
+## 🎯 Code Standards
+
+### Python Style Guide
+
+- **Line length**: 88 characters (Black default)
+- **Import organization**: stdlib, third-party, local (isort)
+- **Type hints**: Required for public functions
+- **Docstrings**: Google style for classes and functions
+
+### Example Code Style
+
+```python
+"""Module docstring describing purpose."""
+
+from typing import Dict, List, Optional
+
+import polars as pl
+import pandas as pd
+
+from src.utils.config import config
+
+
+class DataProcessor:
+    """Process e-commerce data with type safety."""
+
+    def __init__(self, chunk_size: int = 100000) -> None:
+        """Initialize processor with chunk size."""
+        self.chunk_size = chunk_size
+
+    def process_data(
+        self,
+        data: pl.DataFrame,
+        columns: Optional[List[str]] = None
+    ) -> Dict[str, pl.DataFrame]:
+        """Process data and return results.
+
+        Args:
+            data: Input dataframe to process
+            columns: Optional list of columns to process
+
+        Returns:
+            Dictionary of processed dataframes
+        """
+        # Implementation here
+        pass
+```
+
+## 🧹 Automated Code Cleanup
+
+The `cleanup_code.py` script automatically:
+- ✅ Removes unused imports and variables
+- ✅ Organizes imports (stdlib, third-party, local)
+- ✅ Formats code with Black (consistent style)
+- ✅ Checks for remaining lint issues
+- ✅ Detects dead/unused code
+
+```bash
+python scripts/cleanup_code.py
+```
+
+## 🔍 IDE Integration
+
+### VS Code Setup
+
+Add to `.vscode/settings.json`:
 ```json
 {
   "python.defaultInterpreterPath": ".venv/bin/python",
-  "python.formatting.provider": "black", 
+  "python.formatting.provider": "black",
   "python.linting.enabled": true,
   "python.linting.flake8Enabled": true,
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.organizeImports": true
-  },
-  "editor.rulers": [88],
-  "files.trimTrailingWhitespace": true
+  }
 }
 ```
 
-### Recommended Extensions
-- **Python** (ms-python.python)
-- **Black Formatter** (ms-python.black-formatter)  
-- **isort** (ms-python.isort)
-- **Flake8** (ms-python.flake8)
+### PyCharm Setup
 
-## 📊 Quality Metrics
+1. Install plugins: Black, isort
+2. Configure external tools for linting
+3. Set up file watchers for auto-formatting
 
-### Code Quality Checklist
-- ✅ **No unused imports** (F401 errors)
-- ✅ **No unused variables** (F841 errors)  
-- ✅ **Properly formatted** (Black compliant)
-- ✅ **Imports organized** (isort compliant)
-- ✅ **Line length ≤ 88** characters
-- ✅ **No trailing whitespace**
-- ✅ **Type hints** where appropriate
-- ✅ **No security issues** (Bandit clean)
+## 📊 Code Quality Metrics
 
-### Before Committing
-```bash
-# Quick check
-dev cleanup && dev lint
+### Pre-commit Success Criteria
 
-# Full verification  
-make check  # Runs format + lint + test
+- ✅ All code formatted with Black
+- ✅ Imports organized with isort
+- ✅ No unused imports or variables
+- ✅ No Flake8 violations
+- ✅ No security issues (Bandit)
+- ✅ Type checking passes (MyPy)
 
-# If all green, commit!
-git add .
-git commit -m "Your message"
+### Continuous Integration
+
+```yaml
+# .github/workflows/quality.yml
+name: Code Quality
+on: [push, pull_request]
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - run: pip install -r requirements.txt
+      - run: make lint
+      - run: make test
 ```
 
-## 🚨 Troubleshooting
+## 🚫 Common Issues
 
-### "Module not found" errors
-```bash
-# Install dev dependencies
-pip install -e ".[dev]"
+### Import Organization
+
+**Problem**: Imports not properly organized
+```python
+# Bad
+import pandas as pd
+from src.utils import config
+import polars as pl
+import os
 ```
 
-### "Command not found" errors
-```bash
-# Activate virtual environment
-.venv\Scripts\activate  # Windows
-source .venv/bin/activate  # Linux/macOS
+**Solution**: Use isort
+```python
+# Good
+import os
+
+import pandas as pd
+import polars as pl
+
+from src.utils import config
 ```
 
-### Import errors after cleanup
-```bash
-# Check if imports were incorrectly removed
-git diff HEAD~1 src/
+### Unused Code
 
-# Restore if needed
-git checkout HEAD~1 -- src/specific_file.py
+**Problem**: Unused imports and variables
+```python
+# Bad
+import pandas as pd  # Never used
+import polars as pl
+
+def process_data():
+    unused_var = "test"  # Never used
+    return pl.DataFrame()
 ```
 
-### Pre-commit hooks failing
-```bash
-# Update hooks
-pre-commit autoupdate
+**Solution**: Use autoflake
+```python
+# Good
+import polars as pl
 
-# Skip hooks temporarily
-git commit --no-verify -m "WIP: debugging"
+def process_data():
+    return pl.DataFrame()
 ```
 
-## 📚 Tool Documentation
+## 📚 Contributing Guidelines
 
-- **Black**: https://black.readthedocs.io/
-- **isort**: https://pycqa.github.io/isort/  
-- **Flake8**: https://flake8.pycqa.org/
-- **MyPy**: https://mypy.readthedocs.io/
-- **Pre-commit**: https://pre-commit.com/
-- **autoflake**: https://github.com/PyCQA/autoflake
+1. **Fork the repository**
+2. **Create feature branch**: `git checkout -b feature/your-feature`
+3. **Follow code standards**: Run `make cleanup`
+4. **Add tests**: Ensure test coverage
+5. **Run quality checks**: `make check`
+6. **Commit changes**: Follow conventional commits
+7. **Submit pull request**: Include description and tests
 
-## 🎯 Best Practices
+### Commit Message Format
 
-1. **Run cleanup before commits**: `dev cleanup`
-2. **Use pre-commit hooks**: Auto-quality on every commit
-3. **Check CI/CD**: Ensure quality gates in pipelines  
-4. **Team consistency**: Share configs in `pyproject.toml`
-5. **Regular updates**: Keep tools updated for latest features
+```
+type(scope): description
 
----
+Examples:
+feat(ui): add analytics dashboard
+fix(cleaning): handle null values properly
+docs(readme): update setup instructions
+```
 
-**💡 Pro Tip**: Set up VS Code to auto-format on save and organize imports automatically for the smoothest development experience!
+## 🎛️ Make Commands Reference
+
+### Setup
+```bash
+make install      # Install production deps
+make dev-install  # Install dev deps + tools
+make pre-commit   # Setup git hooks
+```
+
+### Code Quality
+```bash
+make format       # Format with Black + isort
+make lint         # Run all linters
+make lint-fix     # Auto-fix issues
+make type-check   # Run MyPy type checking
+make check-unused # Find dead code
+```
+
+### Development
+```bash
+make test         # Run tests with coverage
+make test-fast    # Parallel testing
+make clean        # Clean cache files
+make docs         # Generate documentation
+make check        # Full quality check
+make dev          # Quick dev cycle (format + test)
+```
+
+This provides the same professional development experience as Node.js projects with automatic code formatting, linting, import management, and quality enforcement!
