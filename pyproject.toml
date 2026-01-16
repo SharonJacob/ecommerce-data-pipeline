@@ -1,0 +1,114 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecommerce-data-pipeline"
+version = "1.0.0"
+description = "Scalable data engineering pipeline for e-commerce sales data"
+authors = [{name = "Data Engineering Team"}]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "polars>=0.20.0",
+    "duckdb>=0.9.0", 
+    "pandas>=2.0.0",
+    "faker>=20.0.0",
+    "great-expectations>=0.18.0",
+    "python-dateutil>=2.8.0",
+    "tqdm>=4.65.0",
+    "pyyaml>=6.0",
+    "psutil>=5.9.0",
+    "pyarrow>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Linting and formatting (Python's ESLint/Prettier equivalents)
+    "black>=23.0.0",           # Code formatter (like Prettier)
+    "flake8>=6.0.0",           # Linter (like ESLint)
+    "isort>=5.12.0",           # Import sorter
+    "mypy>=1.5.0",             # Type checker
+    "bandit>=1.7.0",           # Security linter
+    
+    # Testing
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-xdist>=3.3.0",    # Parallel testing
+    
+    # Documentation
+    "sphinx>=7.0.0",
+    "sphinx-rtd-theme>=1.3.0",
+    
+    # Development tools
+    "pre-commit>=3.0.0",       # Git hooks
+    "jupyter>=1.0.0",
+    "ipykernel>=6.25.0",
+]
+
+[project.scripts]
+# CLI commands (like npm scripts)
+pipeline = "src.main_pipeline:main"
+generate-data = "scripts.generate_data:main"
+run-analytics = "scripts.run_analytics:main"
+clean-data = "scripts.clean_data:main"
+
+[tool.black]
+line-length = 88
+target-version = ['py39']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["src"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [".git", "__pycache__", ".venv", "build", "dist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = [
+    "--cov=src",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "-v"
+]
+
+[tool.autoflake]
+# Auto-remove unused imports and variables
+remove-all-unused-imports = true
+remove-unused-variables = true
+in-place = true
+recursive = true
+ignore-init-module-imports = true
+
+[tool.vulture]
+# Find unused code
+min_confidence = 80
+paths = ["src", "tests", "scripts"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+skips = ["B101"]  # Skip assert warnings in tests
