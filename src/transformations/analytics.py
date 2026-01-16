@@ -34,7 +34,10 @@ class DataTransformer:
     def generate_monthly_sales_summary(
         self, df: Optional[pl.DataFrame] = None, table_name: str = "sales_data"
     ) -> pl.DataFrame:
-        """Generate monthly sales summary with revenue, quantity, and discount metrics."""
+        """Generate monthly sales summary.
+
+        Includes revenue, quantity, and discount metrics.
+        """
 
         print("Generating monthly sales summary...")
 
@@ -97,7 +100,10 @@ class DataTransformer:
 
         self.transformation_stats["monthly_summary"] = {
             "total_months": result.height,
-            "date_range": f"{result['year'].min()}-{result['month'].min()} to {result['year'].max()}-{result['month'].max()}",
+            "date_range": (
+                f"{result['year'].min()}-{result['month'].min()} to "
+                f"{result['year'].max()}-{result['month'].max()}"
+            ),
             "total_revenue": result["total_revenue"].sum(),
             "total_orders": result["total_orders"].sum(),
         }
@@ -185,7 +191,7 @@ class DataTransformer:
             ),
         }
 
-        print(f"Generated top products analysis")
+        print("Generated top products analysis")
         return result
 
     def generate_anomaly_records(
@@ -213,21 +219,29 @@ class DataTransformer:
         """
 
         stats = self.conn.execute(stats_query).pl().row(0)
-        mean_revenue = stats[0]
-        stddev_revenue = stats[1]
-        stats[2]
-        p99_revenue = stats[3]
-        stats[4]
+        mean_revenue = stats[0] or 0
+        stddev_revenue = stats[1] or 0
+        p99_revenue = stats[3] or 0
+        max_revenue = stats[4] or 0
 
         # Define anomaly threshold (3 standard deviations or 99th percentile)
-        anomaly_threshold = max(mean_revenue + 3 * stddev_revenue, p99_revenue)
+        # Use fallback values if stddev is None/null
+        if stddev_revenue is None or stddev_revenue == 0:
+            anomaly_threshold = p99_revenue if p99_revenue > 0 else max_revenue * 0.9
+        else:
+            anomaly_threshold = max(mean_revenue + 3 * stddev_revenue, p99_revenue)
 
         print(
             f"Anomaly threshold: ${anomaly_threshold:,.2f} "
-            f"(mean: ${mean_revenue:,.2f}, p99: ${p99_revenue:,.2f})"
+            f"(mean: ${mean_revenue:,.2f}, stddev: ${stddev_revenue:,.2f}, "
+            f"p99: ${p99_revenue:,.2f})"
         )
 
         # Find anomalous records
+        # Use safe division to avoid divide-by-zero errors
+        safe_stddev = stddev_revenue if stddev_revenue > 0 else 1
+        safe_mean = mean_revenue if mean_revenue > 0 else 1
+
         anomaly_query = f"""
         SELECT
             order_id,
@@ -239,9 +253,9 @@ class DataTransformer:
             revenue,
             region,
             sale_date,
-            -- Calculate deviation from mean
-            (revenue - {mean_revenue}) / {stddev_revenue} AS z_score,
-            revenue / {mean_revenue} AS revenue_ratio,
+            -- Calculate deviation from mean (safe division)
+            (revenue - {mean_revenue}) / {safe_stddev} AS z_score,
+            revenue / {safe_mean} AS revenue_ratio,
             -- Rank by revenue
             ROW_NUMBER() OVER (ORDER BY revenue DESC) AS revenue_rank,
             -- Calculate percentile
