@@ -1,13 +1,12 @@
-#!/bin/bash
-# Windows-friendly development scripts
-# Equivalent to package.json scripts for PowerShell/CMD
-
 @echo off
+rem Windows-friendly development scripts
+rem Equivalent to package.json scripts for PowerShell/CMD
 
 if "%1"=="help" goto help
 if "%1"=="" goto help
 if "%1"=="format" goto format
 if "%1"=="lint" goto lint
+if "%1"=="lint-fix" goto lint-fix
 if "%1"=="test" goto test
 if "%1"=="cleanup" goto cleanup
 if "%1"=="fix-imports" goto fix-imports
@@ -26,6 +25,7 @@ echo.
 echo 🔧 Code Quality (Python's ESLint/Prettier):
 echo   dev format          - Format code with Black and isort
 echo   dev lint            - Run linters (flake8, mypy, bandit)
+echo   dev lint-fix        - Auto-fix linting issues (imports + format)
 echo   dev test            - Run tests with coverage
 echo   dev cleanup         - Auto-fix ALL code issues (imports, format, etc)
 echo   dev fix-imports     - Remove unused imports and variables only
@@ -46,19 +46,27 @@ goto end
 
 :format
 echo 🎨 Formatting code...
-black src/ tests/ scripts/
-isort src/ tests/ scripts/
+.\.venv\Scripts\black.exe src/ tests/ scripts/
+.\.venv\Scripts\isort.exe src/ tests/ scripts/
 echo ✅ Code formatted!
 goto end
 
 :lint
 echo 🔍 Running linters...
-flake8 src/ tests/ scripts/
-black --check src/ tests/ scripts/
-isort --check-only src/ tests/ scripts/
-mypy src/
-bandit -r src/
+.venv\Scripts\flake8.exe src/ tests/ scripts/
+.venv\Scripts\black.exe --check src/ tests/ scripts/
+.venv\Scripts\isort.exe --check-only src/ tests/ scripts/
+.venv\Scripts\mypy.exe src/
+.venv\Scripts\bandit.exe -r src/
 echo ✅ Linting complete!
+goto end
+
+:lint-fix
+echo 🔧 Auto-fixing linting issues...
+.venv\Scripts\autoflake.exe --remove-all-unused-imports --remove-unused-variables --in-place --recursive src/ tests/ scripts/
+.venv\Scripts\black.exe src/ tests/ scripts/
+.venv\Scripts\isort.exe src/ tests/ scripts/
+echo ✅ All linting issues fixed!
 goto end
 
 :test
@@ -98,7 +106,7 @@ goto end
 
 :fix-imports
 echo 🧹 Removing unused imports and variables...
-python -m autoflake --remove-all-unused-imports --remove-unused-variables --in-place --recursive src/ tests/ scripts/
+.venv\Scripts\python.exe -m autoflake --remove-all-unused-imports --remove-unused-variables --in-place --recursive src/ tests/ scripts/
 echo ✅ Unused imports removed!
 goto end
 
