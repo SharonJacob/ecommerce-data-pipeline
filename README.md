@@ -9,8 +9,8 @@ A high-performance data processing pipeline built with Python, Polars, and DuckD
 git clone <repository-url>
 cd assignment
 
-# Install dependencies
-pip install -r requirements.txt
+# Install project and dependencies
+pip install -e .
 
 # Quick test with 1,000 rows
 python src/main_pipeline.py --generate --rows 1000 --output data/output
@@ -78,6 +78,17 @@ TOP_N_PRODUCTS = 10        # Top products to analyze
 ANOMALY_THRESHOLD = 3.0    # Outlier detection threshold
 ```
 
+### Alternative Installation Methods
+
+```bash
+# Modern approach (recommended)
+pip install -e .                    # Core dependencies only
+pip install -e ".[dev]"              # With development tools
+
+# Legacy approach (still supported)
+pip install -r requirements.txt     # All dependencies
+```
+
 See [Setup Guide](SETUP.md) for detailed configuration options.
 
 ## 📊 Quick Performance Overview
@@ -109,9 +120,8 @@ Sample outputs are saved to `data/output/` with detailed CSV files and JSON stat
 ### Quick Development Setup
 
 ```bash
-# Install development dependencies
-pip install -r requirements.txt
-pip install black isort flake8 mypy pytest pre-commit
+# Install project with development dependencies
+pip install -e ".[dev]"
 
 # Set up pre-commit hooks
 pre-commit install
