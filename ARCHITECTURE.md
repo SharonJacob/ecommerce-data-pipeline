@@ -27,7 +27,7 @@ The E-Commerce Data Pipeline follows a modular, layered architecture designed fo
 ## 📁 Directory Structure
 
 ```
-assignment/
+ecommerce-data-pipeline/
 ├── src/                        # Source code
 │   ├── data_generation/        # Synthetic data creation
 │   │   └── synthetic_data.py   # EcommerceDataGenerator

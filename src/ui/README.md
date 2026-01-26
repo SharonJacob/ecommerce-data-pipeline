@@ -5,7 +5,7 @@ This folder contains a simple Streamlit-based UI for running the e-commerce data
 ## Run the UI
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 streamlit run src/ui/app.py
 ```
 

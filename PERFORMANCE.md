@@ -300,8 +300,8 @@ Throughput: 125            # MB/s
 ```dockerfile
 # Multi-stage build for smaller images
 FROM python:3.10-slim as builder
-COPY requirements.txt .
-RUN pip install --user -r requirements.txt
+COPY pyproject.toml .
+RUN pip install --user -e .
 
 FROM python:3.10-slim
 COPY --from=builder /root/.local /root/.local

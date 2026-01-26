@@ -257,7 +257,7 @@ jobs:
       - uses: actions/setup-python@v4
         with:
           python-version: '3.10'
-      - run: pip install -r requirements.txt
+      - run: pip install -e ".[dev]"
       - run: make lint
       - run: make test
 ```

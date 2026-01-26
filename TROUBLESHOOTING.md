@@ -52,7 +52,7 @@ python --version  # Should show correct version
 ```
 
 #### Dependency Installation Failures
-**Problem**: `pip install -r requirements.txt` fails
+**Problem**: `pip install -e .` fails
 
 **Solutions**:
 ```bash
@@ -60,16 +60,16 @@ python --version  # Should show correct version
 python -m pip install --upgrade pip
 
 # Install with verbose output
-pip install -r requirements.txt -v
+pip install -e . -v
 
 # Install without cache
-pip install -r requirements.txt --no-cache-dir
+pip install -e . --no-cache-dir
 
 # Install with force reinstall
-pip install -r requirements.txt --force-reinstall
+pip install -e . --force-reinstall
 
 # For Windows C++ compiler issues
-pip install --only-binary=all -r requirements.txt
+pip install -e . --only-binary=all
 ```
 
 ### Memory & Performance Issues
@@ -485,7 +485,7 @@ rm -rf .venv
 rm -rf data/processed/* data/output/*
 python -m venv .venv
 source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-pip install -r requirements.txt
+pip install -e ".[dev]"
 python simple_test.py
 ```
 

@@ -7,7 +7,19 @@ A high-performance data processing pipeline built with Python, Polars, and DuckD
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd assignment
+
+# Verify Python 3.10+ is available
+python --version    # Should show 3.10+
+# If you see Python 2.x, try: python3 --version or py -3 --version
+
+# Create virtual environment (use the command that showed Python 3.10+)
+python -m venv .venv     # Linux/macOS with Python 3.10+
+# python3 -m venv .venv   # If python command is Python 2.x
+# py -3 -m venv .venv     # Windows
+
+# Activate virtual environment
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
 
 # Install project and dependencies
 pip install -e .
@@ -84,9 +96,6 @@ ANOMALY_THRESHOLD = 3.0    # Outlier detection threshold
 # Modern approach (recommended)
 pip install -e .                    # Core dependencies only
 pip install -e ".[dev]"              # With development tools
-
-# Legacy approach (still supported)
-pip install -r requirements.txt     # All dependencies
 ```
 
 See [Setup Guide](SETUP.md) for detailed configuration options.
